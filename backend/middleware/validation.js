@@ -1,3 +1,4 @@
+import {categories as githubCategories} from '../services/github-analysis.js';
 import { body, param, validationResult, matchedData } from 'express-validator';
 export const validate = (req,res,next) => {
   const errors = validationResult(req);
@@ -15,7 +16,7 @@ const url = name => body(name).optional({values:'falsy'}).isURL({protocols:['htt
 const imageUrl = name => body(name).optional({values:'falsy'}).custom(value => /^\/(?!\/)[a-zA-Z0-9/_.-]+$/.test(value) || /^https?:\/\//i.test(value)).isLength({max:255}).withMessage(`Valeur ${name} invalide.`);
 const date = name => body(name).optional({values:'falsy'}).isISO8601().customSanitizer(v => v.slice(0,10));
 export const schemas = {
-  projects:[text('title',150),text('description',500),text('long_description',10000,true),choice('category',['Sites Web','E-commerce','Applications Web','Applications Mobiles','APIs','Autres']), body('technologies').customSanitizer(v => typeof v === 'string' ? v.split(',').map(t=>t.trim()).filter(Boolean) : v).isArray({max:20}).bail().custom(v => v.every(t => typeof t === 'string' && t.length > 0 && t.length <= 40)),url('github_url'),url('live_url'),choice('status',['draft','published','in_progress','completed']),body('featured').isBoolean().toBoolean(),text('seo_title',255,true),text('seo_description',320,true),imageUrl('og_image')],
+  projects:[text('title',150),text('description',500),text('long_description',10000,true),choice('category',githubCategories), body('technologies').customSanitizer(v => typeof v === 'string' ? v.split(',').map(t=>t.trim()).filter(Boolean) : v).isArray({max:20}).bail().custom(v => v.every(t => typeof t === 'string' && t.length > 0 && t.length <= 40)),url('github_url'),url('live_url'),choice('status',['draft','published','in_progress','completed']),body('featured').isBoolean().toBoolean(),text('seo_title',255,true),text('seo_description',320,true),imageUrl('og_image')],
   services:[text('title',150),text('description',2000),text('icon',60),integer('order_position',0,10000),body('active').isBoolean().toBoolean()],
   skills:[text('name',80),choice('category',['Front-end','Back-end','Outils & DevOps','Design & Autres']),integer('percentage',0,100),text('icon',60,true),integer('order_position',0,10000)],
   messages:[text('name',100),body('email').isEmail().isLength({max:254}).trim(),text('subject',200),text('message',5000)],

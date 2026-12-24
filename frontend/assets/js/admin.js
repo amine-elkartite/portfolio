@@ -8,7 +8,7 @@ const money=value=>new Intl.NumberFormat('fr-MA',{maximumFractionDigits:2}).form
 const empty=(title,description='')=>`<div class="admin-empty">${icon('inbox')}<strong>${e(title)}</strong>${description?`<p>${e(description)}</p>`:''}</div>`;
 const applyAvatar=avatar=>{if(!avatar)return;document.querySelectorAll('.admin-user .avatar').forEach(node=>{node.classList.add('avatar-image');node.innerHTML=`<img src="${e(avatar)}" alt="Photo de profil">`;});};
 const opts=values=>values.map(v=>Array.isArray(v)?v:[v,labels[v]||v]);
-const categories=['Sites Web','E-commerce','Applications Web','Applications Mobiles','APIs','Autres'];
+const categories=['Sites Web','E-commerce','Applications Web','Applications Mobiles','APIs','IA & Machine Learning','Plateformes SaaS','Applications Métier','DevOps & Cloud','Cybersécurité','Autres'];
 const schemas={
  projects:{singular:'projet',title:'Projets',subtitle:'Présentez vos réalisations et gérez leur publication.',endpoint:'/projects/manage',fields:[['title','Titre','text',true],['description','Description courte','textarea',true],['long_description','Description détaillée','textarea'],['category','Catégorie','select',true,categories],['technologies','Technologies (séparées par des virgules)','text',true],['thumbnail','Image du projet','file'],['github_url','URL GitHub','url'],['live_url','URL du site','url'],['status','Statut','select',true,['draft','published','in_progress','completed']],['featured','Mettre en avant','checkbox'],['seo_title','Titre SEO (facultatif)','text'],['seo_description','Meta description SEO (facultative)','textarea'],['og_image','Image sociale OG (URL ou chemin facultatif)','text']],columns:['Projet','Catégorie','Statut','Date'],filter:'category',filterOptions:categories},
  services:{singular:'service',title:'Services',subtitle:'Personnalisez les services proposés sur votre portfolio.',endpoint:'/services/manage',fields:[['title','Titre','text',true],['description','Description','textarea',true],['icon','Icône Lucide (ex. monitor, cloud, code-xml)','text',true],['order_position','Ordre d’affichage','number',true],['active','Service actif','checkbox']],columns:['Service','Icône','Ordre','Visible'],filter:'active',filterOptions:[['1','Actifs'],['0','Inactifs']]},
@@ -28,6 +28,7 @@ if(page==='login') {
  apiGet('/auth/me').then(()=>location.replace('/admin/dashboard.html')).catch(()=>{});
 } else {
  document.querySelector('.sidebar-toggle')?.addEventListener('click',event=>{const open=document.querySelector('#sidebar').classList.toggle('open');event.currentTarget.setAttribute('aria-expanded',String(open));});
+ document.querySelector('.sidebar nav a[href="/admin/projects.html"]')?.insertAdjacentHTML('afterend',`<a href="/admin/github.html" ${page==='github'?'class="active" aria-current="page"':''}>${icon('github')}<span>Projets GitHub</span></a>`);
  const settingsLink=document.querySelector('.sidebar nav a[href="/admin/settings.html"]');
  if(settingsLink&&!document.querySelector('.sidebar nav a[href^="/admin/profile.html"]'))settingsLink.insertAdjacentHTML('afterend',`<a href="/admin/profile.html?v=20260906" ${page==='profile'?'class="active" aria-current="page"':''}>${icon('user-round')}<span>Mon profil</span></a>`);
  document.querySelector('#logout').addEventListener('click',async()=>{try{await apiPost('/auth/logout');location.replace('/admin/login.html');}catch(error){toast(error.message,true);}});
@@ -35,6 +36,7 @@ if(page==='login') {
  document.querySelector('#global-search').addEventListener('submit',async event=>{event.preventDefault();const query=event.currentTarget.elements.q.value.trim();if(!query)return;try{const [projects,clients]=await Promise.all([apiGet('/projects/manage'),apiGet('/clients')]);const match=row=>Object.values(row).join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase());openDialog(`<h2>Résultats pour « ${e(query)} »</h2><div class="search-results"><section><h2>Projets</h2>${projects.filter(match).map(p=>`<a class="recent-message" href="/admin/project-form.html?id=${p.id}">${icon('folder')}<strong>${e(p.title)}</strong></a>`).join('')||empty('Aucun projet trouvé')}</section><section><h2>Clients</h2>${clients.filter(match).map(c=>`<a class="recent-message" href="/admin/clients.html?search=${encodeURIComponent(c.name)}">${icon('user')}<strong>${e(c.name)}</strong><span>${e(c.company)}</span></a>`).join('')||empty('Aucun client trouvé')}</section></div>`);}catch(error){toast(error.message,true);}});
  try {
   const currentUser=await apiGet('/auth/me');applyAvatar(currentUser.avatar);
+  if(page==='github')await (await import('./github-projects.js')).renderGitHub();
   if(page==='profile')await (await import('./profile.js?v=20260906')).renderProfile(currentUser);
   if(page==='dashboard'||page==='statistics')await dashboard();
   else if(page==='project-form')await projectPage();

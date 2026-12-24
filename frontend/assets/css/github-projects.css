@@ -1,0 +1,127 @@
+/* GitHub showcase + admin. Extends the existing Inter / navy / cyan system; scoped to these pages. */
+:root{--gh-line:#16334b;--gh-muted:#9fb6ca;--gh-soft:#7f9cb5;--gh-accent:#38bdf8;--gh-ok:#34d399;--gh-warn:#fbbf24;--gh-danger:#f87171;--gh-surface:#0b2338}
+
+/* ——— Public showcase ——— */
+body[data-page=projects] .project-toolbar{align-items:flex-start;gap:24px}
+body[data-page=projects] .filters{flex-wrap:wrap;gap:8px}
+body[data-page=projects] .filter{display:inline-flex;align-items:center;gap:8px;font-size:13px;min-height:40px;padding:8px 14px}
+body[data-page=projects] .filter:focus-visible,.gh-tab:focus-visible,.project-card a:focus-visible{outline:2px solid var(--gh-accent);outline-offset:3px}
+.filter-count{font-size:11px;color:var(--gh-muted);font-variant-numeric:tabular-nums}.filter.selected .filter-count{color:#e0f2ff}
+.showcase-count{font-size:13px;color:var(--gh-muted);margin:4px 0 20px}
+body[data-page=projects] .projects-grid{gap:20px}
+body[data-page=projects] .project-card{position:relative;display:flex;flex-direction:column;padding:8px}
+body[data-page=projects] .project-card:has(a:hover){border-color:#1a79ae}
+.project-cover{display:block;position:relative;overflow:hidden;border-radius:8px}
+body[data-page=projects] .project-image{aspect-ratio:2/1;height:auto;margin:0;border-radius:8px;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.project-card:hover .project-image{transform:scale(1.03)}
+.cover-label{position:absolute;right:10px;bottom:10px;font-size:11px;line-height:1;padding:6px 8px;border-radius:999px;background:rgba(2,10,18,.78);border:1px solid #24506e;color:#c9d8e9;letter-spacing:.02em}
+body[data-page=projects] .project-info{display:flex;flex:1;flex-direction:column;padding:20px 16px 12px}
+.project-labels{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.project-category{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gh-accent)}
+.project-labels .badge,.project-detail .badge,body[data-page=projects] .project-meta .badge{font-size:11px;padding:3px 8px;line-height:1.5}
+.featured-label{border-color:#276a92!important;color:#83d4ff}
+.badge-private{display:inline-flex;align-items:center;gap:5px;color:#c4b5fd;border-color:#4c3d7a!important}.badge-private svg{width:12px;height:12px}
+body[data-page=projects] .project-card h2{font-size:22px;line-height:1.25;letter-spacing:-.02em}
+body[data-page=projects] .project-card h2 a::after{content:'';position:absolute;inset:0}
+body[data-page=projects] .project-meta a{position:relative;z-index:1}
+body[data-page=projects] .project-info>p{font-size:14px;line-height:1.7;color:#c3d3e2;margin:10px 0 20px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+body[data-page=projects] .project-meta{margin-top:auto;gap:14px;flex-wrap:wrap;align-items:center}
+.project-meta ul.badges{list-style:none;padding:0;margin:0}
+.badge-more{color:var(--gh-muted)}
+body[data-page=projects] .empty-state{grid-column:1/-1;text-align:center;padding:56px 24px;display:grid;justify-items:center;gap:12px}
+body[data-page=projects] .empty-state svg{width:32px;height:32px;color:var(--gh-accent)}
+body[data-page=projects] .empty-state p{max-width:46ch;color:var(--gh-muted)}
+/* Skeletons match final card geometry, so arrival causes no layout shift. */
+.skeleton-card{pointer-events:none}
+.skeleton{border-radius:6px;background:linear-gradient(90deg,#0c2131 0%,#12304a 50%,#0c2131 100%);background-size:200% 100%;animation:gh-shimmer 1.4s ease-in-out infinite}
+.skeleton-cover{aspect-ratio:2/1;border-radius:8px}.skeleton-line{height:12px;margin-top:12px}.skeleton-line.short{width:35%;margin-top:0}.skeleton-title{height:22px;width:70%;margin-top:16px}.skeleton-chips{height:22px;width:55%;margin-top:28px}
+@keyframes gh-shimmer{to{background-position:-200% 0}}
+
+/* ——— Project detail ——— */
+.project-detail .project-labels{margin-top:20px}
+.project-detail-figure{margin:0}
+.project-detail .project-detail-image{aspect-ratio:2/1;height:auto}
+.project-detail-figure figcaption{font-size:12px;color:var(--gh-soft);margin-top:10px}
+.project-detail-copy{display:grid;gap:0}
+.project-detail-copy p{max-width:72ch;line-height:1.85;white-space:normal}
+.case-study-section+.case-study-section{margin-top:28px;padding-top:24px;border-top:1px solid var(--gh-line)}
+.case-study-section h2{font-size:19px;letter-spacing:-.01em}
+.case-study-section p{margin-top:10px}
+.case-study-list{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:72ch}
+.case-study-list li{position:relative;padding-left:22px;line-height:1.7;font-size:15px}
+.case-study-list li::before{content:'';position:absolute;left:2px;top:.72em;width:8px;height:8px;border-radius:2px;background:var(--gh-accent);transform:rotate(45deg)}
+.project-detail-copy .dialog-actions{margin-top:32px;flex-wrap:wrap}
+.preview-banner{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:12px 16px;background:#3b2a05;border-bottom:1px solid #a16207;color:#fde68a;font-size:13px}
+
+/* ——— Admin: Projets GitHub ——— */
+/* .button sets display, which would otherwise defeat the hidden attribute. */
+body[data-admin=github] .button[hidden]{display:none}
+body[data-admin=github] #page-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+body[data-admin=github] .admin-page-heading{flex-wrap:wrap;gap:16px}
+.gh-connection-panel{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px;margin-bottom:16px}
+.gh-connection-copy{display:flex;gap:16px;align-items:flex-start}.gh-connection-copy>svg{color:var(--gh-accent);flex-shrink:0;margin-top:2px}
+.gh-connection-copy h2{font-size:18px;margin:0 0 4px}.gh-connection-copy p{font-size:13px;color:var(--gh-muted);overflow-wrap:anywhere}
+.gh-rule{max-width:46ch;font-size:13px;line-height:1.6;color:var(--gh-muted);border-left:2px solid var(--gh-accent);padding-left:16px}
+.gh-metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.gh-metric{padding:16px;display:grid;gap:4px}.gh-metric svg{width:18px;height:18px;color:var(--gh-soft)}
+.gh-metric strong{font-size:28px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:8px}.gh-metric span{color:var(--gh-muted);font-size:12px}
+.gh-metric.is-danger{border-color:#7f1d1d}.gh-metric.is-danger svg,.gh-metric.is-danger strong{color:var(--gh-danger)}
+.gh-progress{padding:20px 24px;margin-bottom:16px}
+.gh-progress-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.gh-progress h2{font-size:16px;margin:0 0 4px}.gh-progress p{font-size:13px;color:var(--gh-muted)}
+.gh-bar{height:6px;border-radius:999px;background:#0c2131;overflow:hidden}.gh-bar span{display:block;height:100%;background:linear-gradient(90deg,#0088ff,var(--gh-accent));border-radius:inherit;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.gh-errors{padding:20px 24px;margin-bottom:16px;border-color:#7f1d1d}
+.gh-errors h2{display:flex;gap:10px;align-items:center;font-size:16px;margin:0 0 12px;color:#fecaca}.gh-errors h2 svg{width:18px;height:18px}
+.gh-errors ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.gh-errors li{display:grid;gap:2px;font-size:13px}.gh-errors li span{color:var(--gh-muted)}.gh-errors strong{overflow-wrap:anywhere}
+.gh-notice{display:flex;gap:16px;padding:24px}.gh-notice-danger{border-color:#7f1d1d}.gh-notice svg{color:var(--gh-danger);flex-shrink:0}.gh-notice h2{font-size:18px;margin:0 0 6px}
+.gh-list{overflow:hidden;margin-bottom:16px}
+.gh-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--gh-line);flex-wrap:wrap}
+.gh-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.gh-tab{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid transparent;background:none;color:var(--gh-muted);font:inherit;font-size:13px;cursor:pointer}
+.gh-tab b{font-weight:600;font-size:11px;color:var(--gh-soft);font-variant-numeric:tabular-nums}
+.gh-tab:hover{color:#e6f0f8;background:#0c2131}
+.gh-tab[aria-selected=true]{color:#fff;background:#0c2b43;border-color:#24506e}.gh-tab[aria-selected=true] b{color:var(--gh-accent)}
+.gh-search{min-width:260px}
+.gh-rows{list-style:none;margin:0;padding:0}
+.github-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;gap:16px;padding:20px;border-bottom:1px solid var(--gh-line)}
+.github-row:last-child{border-bottom:0}
+.github-repo-icon{width:44px;height:44px;display:grid;place-items:center;background:#0c2639;border-radius:10px;color:var(--gh-accent)}.github-repo-icon.is-private{color:#c4b5fd}
+.gh-row-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.gh-row-title h3{font-size:16px;margin:0;overflow-wrap:anywhere}
+.gh-repo{font-size:12px;color:var(--gh-soft);overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.gh-reason{font-size:13px;color:#c3d3e2;margin-top:6px;line-height:1.5}
+.gh-note{font-size:12px;color:var(--gh-accent);margin-top:6px}
+.gh-chip{font-size:11px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;border:1px solid}
+.gh-chip-success{color:var(--gh-ok);border-color:#065f46;background:#052e23}
+.gh-chip-warn{color:var(--gh-warn);border-color:#78520a;background:#2a1d04}
+.gh-chip-danger{color:var(--gh-danger);border-color:#7f1d1d;background:#2a0b0b}
+.gh-chip-muted{color:var(--gh-muted);border-color:#24506e;background:#0b1d2a}
+.gh-chip-info{color:#83d4ff;border-color:#276a92;background:#082236}
+.github-row-actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:380px}
+.gh-btn{min-height:36px;padding:7px 14px;font-size:13px}.gh-btn svg{width:15px;height:15px}
+.gh-link{background:none;border:0;padding:6px 2px;font:inherit;font-size:13px;color:#74ceff;cursor:pointer;min-height:32px}
+.gh-link:hover{text-decoration:underline;text-underline-offset:3px}.gh-danger{color:#fca5a5}
+.gh-link:focus-visible,.gh-btn:focus-visible{outline:2px solid var(--gh-accent);outline-offset:2px;border-radius:4px}
+button[aria-busy=true]{opacity:.7;cursor:progress}
+.gh-history{padding:20px 24px}.gh-history h2{font-size:16px;margin:0 0 12px}.gh-history table{width:100%;font-size:13px;border-collapse:collapse;font-variant-numeric:tabular-nums}.gh-history th,.gh-history td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--gh-line);white-space:nowrap}.gh-history th{color:var(--gh-muted);font-weight:500}
+.gh-history .table-wrap{overflow-x:auto}
+.github-preview{padding-top:12px;display:grid;gap:12px}.github-preview h2{margin:4px 0 0}.github-preview .badges{flex-wrap:wrap}.github-preview .badge{font-size:11px;padding:3px 8px;justify-self:start}
+.gh-preview-category{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gh-accent)}
+.github-case-copy{line-height:1.75;white-space:pre-line;font-size:14px;color:#c3d3e2;max-height:40vh;overflow:auto;padding:16px;border:1px solid var(--gh-line);border-radius:8px;background:#06131f}
+.dialog .github-approval,.github-approval{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:flex-start;margin-top:8px;padding:16px;border:1px solid #78520a;border-radius:8px;background:#1c1404;font-size:13px;line-height:1.6;cursor:pointer}
+.github-approval input{flex-shrink:0;width:18px;height:18px;margin-top:2px;accent-color:#0088ff}
+
+@media(max-width:1280px){.gh-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.github-row{grid-template-columns:44px minmax(0,1fr)}.github-row-actions{grid-column:2;justify-content:flex-start;max-width:none}}
+@media(max-width:900px){.gh-connection-panel{flex-direction:column;align-items:flex-start}.gh-rule{max-width:none}}
+@media(max-width:640px){
+ body[data-admin=github] #page-actions{width:100%;justify-content:stretch}body[data-admin=github] #page-actions .button{flex:1 1 100%;justify-content:center}
+ .gh-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-metric:last-child{grid-column:1/-1}
+ .gh-connection-panel,.gh-progress,.gh-errors,.gh-history{padding:16px}
+ .gh-progress-head{flex-direction:column;align-items:flex-start}
+ .gh-tools{padding:12px}.gh-search{min-width:0;width:100%}.gh-tabs{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:4px}.gh-tab{flex-shrink:0}
+ .github-row{grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px 12px}.github-repo-icon{width:36px;height:36px}
+ .github-row-actions{grid-column:1/-1}
+ body[data-page=projects] .project-toolbar{flex-direction:column}body[data-page=projects] .search-input{width:100%}
+ body[data-page=projects] .project-card h2{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}.project-image,.gh-bar span{transition:none}.project-card:hover .project-image{transform:none}}

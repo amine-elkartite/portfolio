@@ -1,3 +1,6 @@
+import Project from '../models/Project.js';
+import {isPublicProject,publicProject} from '../services/project-public.js';
+import {projectCover} from '../services/project-cover.js';
 import {Router} from 'express';
 import {controller,publicList,publicGet} from '../controllers/project.controller.js';
 import {verifyToken} from '../middleware/auth.js';
@@ -6,6 +9,7 @@ import {schemas,idRule,validate} from '../middleware/validation.js';
 const router=Router();
 router.get('/',publicList); router.get('/manage',verifyToken,controller.list);
 router.get('/manage/:id',verifyToken,idRule,validate,controller.get);
+router.get('/:id/cover.svg',idRule,validate,async(req,res)=>{const p=await Project.find(req.params.id);if(!p||!isPublicProject(p))return res.status(404).end();res.type('image/svg+xml').set('Content-Security-Policy',"default-src 'none'; sandbox").send(projectCover(publicProject(p)));});
 router.get('/:id',idRule,validate,publicGet);
 router.post('/',verifyToken,upload.single('thumbnail'),schemas.projects,validate,controller.create);
 router.put('/:id',verifyToken,idRule,upload.single('thumbnail'),schemas.projects,validate,controller.update);
