@@ -14,9 +14,13 @@ const user=firstEnv('DB_USER','MYSQL_USER','MYSQL_USERNAME')||decode(uri?.userna
 const password=firstEnv('DB_PASSWORD','MYSQL_PASSWORD')||decode(uri?.password)||'';
 const database=firstEnv('DB_NAME','MYSQL_DATABASE')||uriDatabase||'portfolio_db';
 const requestedSsl=firstEnv('DB_SSL_MODE','MYSQL_SSL_MODE')||uri?.searchParams?.get('ssl-mode')||uri?.searchParams?.get('sslmode')||(host.endsWith('.aivencloud.com')?'REQUIRED':'');
-const sslMode=String(requestedSsl||'').toUpperCase();
+const isTidbCloud=host.endsWith('.tidbcloud.com');
+// TiDB Cloud is reached over the public internet: always verify certificate and hostname.
+const sslMode=isTidbCloud?'VERIFY_IDENTITY':String(requestedSsl||'').toUpperCase();
 const ssl=sslMode?{
+  minVersion:'TLSv1.2',
   rejectUnauthorized:['VERIFY_CA','VERIFY_IDENTITY'].includes(sslMode),
+  verifyIdentity:sslMode==='VERIFY_IDENTITY',
   ...(process.env.DB_SSL_CA?{ca:process.env.DB_SSL_CA.replace(/\\n/g,'\n')}:{})
 }:undefined;
 
@@ -25,7 +29,9 @@ export const databaseConfig={
   ...(process.env.DB_SOCKET?{socketPath:process.env.DB_SOCKET}:{}),
   ...(ssl?{ssl}:{}),
   waitForConnections:true,
-  connectionLimit:Number(process.env.DB_CONNECTION_LIMIT||10),
+  // Each serverless instance owns a pool, so keep it small on Vercel.
+  connectionLimit:Number(process.env.DB_CONNECTION_LIMIT||(process.env.VERCEL==='1'?5:10)),
+  maxIdle:1,idleTimeout:60000,connectTimeout:10000,enableKeepAlive:true,
   charset:'utf8mb4',timezone:'Z',decimalNumbers:true,
 };
 

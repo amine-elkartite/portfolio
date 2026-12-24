@@ -13,6 +13,9 @@
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
     "db:init": "cd backend && node scripts/init-db.js",
+    "db:migrate:github": "cd backend && node scripts/migrate-github.js",
+    "github:sync": "cd backend && node scripts/sync-github.js",
+    "test:github": "cd backend && node --test tests/github.test.js tests/github-integration.test.js",
     "admin:create": "cd backend && node scripts/create-admin.js",
     "test": "cd backend && node --test tests/*.test.js",
     "assets": "cd backend && node scripts/copy-assets.js"

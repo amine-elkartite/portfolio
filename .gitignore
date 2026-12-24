@@ -10,3 +10,7 @@ test-results/
 playwright-report/
 .vercel/
 .local-admin.txt
+
+# Local import evidence may contain private repository identities.
+.local-github/
+output/playwright/

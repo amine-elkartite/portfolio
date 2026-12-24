@@ -2,40 +2,40 @@ CREATE TABLE IF NOT EXISTS users (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, email VARCHAR(254) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL,
  role ENUM('admin') NOT NULL DEFAULT 'admin', token_version INT NOT NULL DEFAULT 0,
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS projects (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(150) NOT NULL, slug VARCHAR(200) NOT NULL UNIQUE,
  description VARCHAR(500) NOT NULL, long_description TEXT, thumbnail VARCHAR(500), category VARCHAR(80) NOT NULL, technologies JSON,
  github_url VARCHAR(2048), live_url VARCHAR(2048), status ENUM('draft','published','in_progress','completed') DEFAULT 'draft', featured BOOLEAN DEFAULT FALSE,
  seo_title VARCHAR(255), seo_description VARCHAR(320), og_image VARCHAR(255),
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX(status)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS services (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(150) NOT NULL,description TEXT NOT NULL,icon VARCHAR(60) NOT NULL,
  order_position INT UNSIGNED DEFAULT 0,active BOOLEAN DEFAULT TRUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS skills (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(80) NOT NULL,category VARCHAR(80) NOT NULL,percentage TINYINT UNSIGNED NOT NULL CHECK(percentage<=100),
  icon VARCHAR(60),order_position INT UNSIGNED DEFAULT 0,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS messages (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(254) NOT NULL,subject VARCHAR(200) NOT NULL,message TEXT NOT NULL,
  status ENUM('unread','read','replied') DEFAULT 'unread',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX(status)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS clients (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120) NOT NULL,company VARCHAR(150),email VARCHAR(254) NOT NULL,phone VARCHAR(30),notes TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS tasks (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(200) NOT NULL,description TEXT,status ENUM('todo','in_progress','done') DEFAULT 'todo',priority ENUM('low','medium','high') DEFAULT 'medium',due_date DATE,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS quotes (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,number VARCHAR(60) UNIQUE NOT NULL,client_id INT UNSIGNED,title VARCHAR(200) NOT NULL,amount DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK(amount>=0),status ENUM('draft','sent','accepted','rejected') DEFAULT 'draft',due_date DATE,notes TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(client_id) REFERENCES clients(id) ON DELETE SET NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS invoices (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,number VARCHAR(60) UNIQUE NOT NULL,client_id INT UNSIGNED,title VARCHAR(200) NOT NULL,amount DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK(amount>=0),status ENUM('draft','sent','paid','overdue') DEFAULT 'draft',due_date DATE,paid_at DATE,notes TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(client_id) REFERENCES clients(id) ON DELETE SET NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 CREATE TABLE IF NOT EXISTS settings (setting_key VARCHAR(80) PRIMARY KEY,setting_value TEXT);
 CREATE TABLE IF NOT EXISTS seo_settings (
  id TINYINT UNSIGNED PRIMARY KEY DEFAULT 1, site_name VARCHAR(120) NOT NULL, site_url VARCHAR(255) NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS page_seo (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, page_key ENUM('home','about','services','projects','skills','contact') NOT NULL UNIQUE,
  seo_title VARCHAR(255) NOT NULL, seo_description VARCHAR(320) NOT NULL, canonical_url VARCHAR(255), og_image VARCHAR(255), robots VARCHAR(80) DEFAULT 'index, follow',
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 INSERT IGNORE INTO settings VALUES ('availability','true'),('linkedin_url',''),('github_url',''),('instagram_url','');
 INSERT IGNORE INTO seo_settings (id,site_name,site_url,default_title,default_description,default_og_image) VALUES (1,'Amine ELKARTITE','https://amineelkartite.com','Amine ELKARTITE | Développeur Full-Stack au Maroc','Portfolio d''Amine ELKARTITE, développeur Full-Stack au Maroc. Sites web, applications, e-commerce, APIs et solutions digitales sur mesure.','/assets/images/og-cover.jpg');
 INSERT IGNORE INTO page_seo (page_key,seo_title,seo_description,canonical_url,og_image) VALUES

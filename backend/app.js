@@ -9,6 +9,8 @@ import {stats} from './controllers/dashboard.controller.js';
 import {pool,databaseDiagnostics} from './config/database.js';
 import authRoutes from './routes/auth.routes.js';
 import projectsRoutes from './routes/projects.routes.js';
+import githubRoutes from './routes/github.routes.js';
+import {publicProject,isPublicProject} from './services/project-public.js';
 import servicesRoutes from './routes/services.routes.js';
 import skillsRoutes from './routes/skills.routes.js';
 import messagesRoutes from './routes/messages.routes.js';
@@ -23,7 +25,7 @@ import {renderPublicPage,renderProject} from './services/seo.service.js';
 export const app=express();
 app.disable('x-powered-by');
 if(process.env.TRUST_PROXY==='1'||process.env.VERCEL==='1')app.set('trust proxy',1);
-app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'","'unsafe-inline'","https://www.googletagmanager.com"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:","https://www.google-analytics.com","https://www.googletagmanager.com","https://*.public.blob.vercel-storage.com"],fontSrc:["'self'"],connectSrc:["'self'","https://www.google-analytics.com","https://*.google-analytics.com"],objectSrc:["'none'"],upgradeInsecureRequests:process.env.NODE_ENV==='production'?[]:null}},strictTransportSecurity:process.env.NODE_ENV==='production'?undefined:false}));
+app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'","'unsafe-inline'","https://www.googletagmanager.com"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:","https://raw.githubusercontent.com","https://www.google-analytics.com","https://www.googletagmanager.com","https://*.public.blob.vercel-storage.com"],fontSrc:["'self'"],connectSrc:["'self'","https://www.google-analytics.com","https://*.google-analytics.com"],objectSrc:["'none'"],upgradeInsecureRequests:process.env.NODE_ENV==='production'?[]:null}},strictTransportSecurity:process.env.NODE_ENV==='production'?undefined:false}));
 const origins=(process.env.FRONTEND_URL||'http://localhost:5000').split(',').map(s=>s.trim());
 app.use((req,res,next)=>{const host=(req.get('host')||'').split(':')[0];const canonical=process.env.CANONICAL_HOST;if(process.env.NODE_ENV==='production'&&canonical&&(req.protocol!=='https'||host!==canonical))return res.redirect(301,`https://${canonical}${req.originalUrl}`);next();});
 app.use(cors({origin(origin,cb){cb(null,!origin||origins.includes(origin));},credentials:true}));
@@ -43,6 +45,7 @@ app.get('/api/health',async(req,res)=>{
 });
 app.use('/api/auth',authRoutes);
 app.use('/api/projects',projectsRoutes);
+app.use('/api/github',githubRoutes);
 app.use('/api/services',servicesRoutes);
 app.use('/api/skills',skillsRoutes);
 app.use('/api/messages',messagesRoutes);
@@ -68,7 +71,7 @@ const publicPageFiles={
 for(const [key,path] of Object.entries(cleanPages))app.get(path,async(req,res)=>{
  try{return res.type('html').send(await renderPublicPage(key));}
  catch(error){
-  console.error('[public-page] dynamic render failed, serving static fallback',key,error.code||error.name,error.message);
+  console.error('[public-page] dynamic render failed, serving static fallback',key,error.code||error.name);
   return res.type('html').sendFile(fileURLToPath(publicPageFiles[key]));
  }
 });
@@ -80,8 +83,8 @@ app.get('/project.html',(req,res)=>res.redirect(301,'/projects'));
 app.get('/projects/:slug',async(req,res)=>{
  const [rows]=await pool.execute("SELECT * FROM projects WHERE slug=? AND status='published'",[req.params.slug]);
  const project=rows[0];
- if(!project)return res.status(404).sendFile(fileURLToPath(new URL('../frontend/404.html',import.meta.url)));
- return res.type('html').send(await renderProject(project));
+ if(!project||!isPublicProject(project))return res.status(404).sendFile(fileURLToPath(new URL('../frontend/404.html',import.meta.url)));
+ return res.type('html').send(await renderProject(publicProject(project)));
 });
 app.use(express.static(fileURLToPath(new URL('../frontend/',import.meta.url)),{index:false,dotfiles:'deny',maxAge:process.env.NODE_ENV==='production'?'7d':0,setHeaders(res,file){if(file.includes('/admin/')){res.set('X-Robots-Tag','noindex, nofollow, noarchive');res.set('Cache-Control','no-store, max-age=0');}}}));
 app.use((req,res)=>res.status(404).set('X-Robots-Tag','noindex').sendFile(fileURLToPath(new URL('../frontend/404.html',import.meta.url))));

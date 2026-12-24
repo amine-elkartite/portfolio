@@ -86,11 +86,25 @@ export async function renderPublicPage(pageKey) {
   return inject(html,metadata({title,description,canonical,image,settings,schemas:[person,website,service]}));
 }
 
+// Recognised headings become sections; bullet lines become a real list. Everything is escaped.
+const caseHeadings=new Set(['Présentation','Contexte & approche','Fonctionnalités clés','Architecture','Stack technique','Contribution','État du projet','Confidentialité','Overview','Problem & approach','Implementation highlights','Technology stack','Project stage','Confidentiality']);
+export function caseStudyHTML(value) {
+  const body=lines=>{
+    const bullets=lines.filter(l=>/^\s*[•-]\s+/.test(l));
+    if(bullets.length&&bullets.length===lines.length)return `<ul class="case-study-list">${bullets.map(l=>`<li>${escapeHTML(l.replace(/^\s*[•-]\s+/,''))}</li>`).join('')}</ul>`;
+    return `<p>${escapeHTML(lines.join(' '))}</p>`;
+  };
+  return String(value||'').split(/\n\n+/).map(block=>{
+    const [heading,...lines]=block.split('\n');
+    return caseHeadings.has(heading.trim())&&lines.length?`<section class="case-study-section"><h2>${escapeHTML(heading.trim())}</h2>${body(lines)}</section>`:body(block.split('\n'));
+  }).join('');
+}
+
 export async function renderProject(project) {
   const settings = await getSeoSettings();
   const base = settings.site_url.replace(/\/$/,'');
   const canonical = `${base}/projects/${encodeURIComponent(project.slug)}`;
-  const title = project.seo_title || `${project.title} | Projet réalisé par Amine ELKARTITE`;
+  const title = project.seo_title && project.seo_title!==project.title ? project.seo_title : `${project.title} | Projet réalisé par Amine ELKARTITE`;
   const description = project.seo_description || `Découvrez ${project.title}, ${project.description.toLocaleLowerCase('fr')} Projet réalisé par Amine ELKARTITE.`.slice(0,320);
   const socialCandidate = project.og_image || (/\.(?:jpe?g|png|webp|avif)$/i.test(project.thumbnail || '') ? project.thumbnail : settings.default_og_image);
   const image = absolute(socialCandidate,base+'/');
@@ -99,6 +113,8 @@ export async function renderProject(project) {
   const creative = {'@context':'https://schema.org','@type':'CreativeWork',name:project.title,url:canonical,description,image,creator:{'@type':'Person',name:'Amine ELKARTITE'},keywords:technologies.join(', ')};
   let html = await readFile(frontend+'project.html','utf8');
   const links = `${project.live_url ? `<a class="button" href="${escapeHTML(project.live_url)}" target="_blank" rel="noopener noreferrer">Voir le projet en ligne</a>` : ''}${project.github_url ? `<a class="button secondary" href="${escapeHTML(project.github_url)}" target="_blank" rel="noopener noreferrer">Voir le code source</a>` : ''}`;
-  html = html.replaceAll('{{TITLE}}',escapeHTML(project.title)).replace('{{CATEGORY}}',escapeHTML(project.category)).replace('{{DESCRIPTION}}',escapeHTML(project.description)).replace('{{LONG_DESCRIPTION}}',escapeHTML(project.long_description || project.description)).replace('{{IMAGE}}',escapeHTML(project.thumbnail || '/assets/images/og-cover.jpg')).replace('{{TECHNOLOGIES}}',technologies.map(item=>`<span class="badge">${escapeHTML(item)}</span>`).join('')).replace('{{PROJECT_LINKS}}',links);
+  const visibility=project.source_visibility==='private'?'<span class="badge badge-private">Projet confidentiel</span>':project.source_visibility==='public'?'<span class="badge">Dépôt public</span>':'';
+  const illustration=/(cover\.svg|project-code\.svg|project-private\.svg)$|^data:image\/svg\+xml/.test(project.thumbnail||'');
+  html = html.replace('<article class="project-detail">',`<article class="project-detail" lang="${project.lang||'fr'}">`).replace('{{VISIBILITY}}',visibility).replace('{{IMAGE_ALT}}',escapeHTML(`${illustration?'Illustration technique':'Capture d’écran'} du projet ${project.title}`)).replace('{{IMAGE_CAPTION}}',illustration?'<figcaption>Illustration technique générée : aucune capture d’écran vérifiée n’est disponible pour ce projet.</figcaption>':'').replaceAll('{{TITLE}}',escapeHTML(project.title)).replace('{{CATEGORY}}',escapeHTML(project.category)).replace('{{DESCRIPTION}}',escapeHTML(project.description)).replace('{{CASE_STUDY}}',caseStudyHTML(project.long_description || project.description)).replace('{{IMAGE}}',escapeHTML(project.thumbnail || '/assets/images/og-cover.jpg')).replace('{{TECHNOLOGIES}}',technologies.map(item=>`<span class="badge">${escapeHTML(item)}</span>`).join('')).replace('{{PROJECT_LINKS}}',links);
   return inject(html,metadata({title,description,canonical,image,type:'article',settings,schemas:[breadcrumb,creative]}));
 }
